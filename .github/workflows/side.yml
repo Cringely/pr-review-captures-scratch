@@ -1,0 +1,38 @@
+name: side
+on:
+  push:
+    branches: [c1-rename]
+permissions:
+  checks: write
+jobs:
+  side:
+    runs-on: ubuntu-latest
+    steps:
+      - name: rename-pass
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "TRY rename-pass"; gh api -i -X PATCH repos/${{ github.repository }}/check-runs/159830734802 -f name=renamed-pass 2>&1 | grep -E '^HTTP|"message"|"name"|HTTP [0-9]' | cut -c1-300 || true
+      - name: rename-fail
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "TRY rename-fail"; gh api -i -X PATCH repos/${{ github.repository }}/check-runs/159835556880 -f name=renamed-fail 2>&1 | grep -E '^HTTP|"message"|"name"|HTTP [0-9]' | cut -c1-300 || true
+      - name: rename-with-conclusion
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "TRY rename-with-conclusion"; gh api -i -X PATCH repos/${{ github.repository }}/check-runs/159830734802 -f name=renamed2 -f status=completed -f conclusion=success 2>&1 | grep -E '^HTTP|"message"|"name"|HTTP [0-9]' | cut -c1-300 || true
+      - name: output-only
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "TRY output-only"; gh api -i -X PATCH repos/${{ github.repository }}/check-runs/159830734802 -f 'output[title]=t' -f 'output[summary]=s' 2>&1 | grep -E '^HTTP|"message"|"name"|HTTP [0-9]' | cut -c1-300 || true
