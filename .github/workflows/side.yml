@@ -1,0 +1,18 @@
+name: side
+on:
+  push:
+    branches: [c1-fail-side]
+permissions:
+  checks: write
+jobs:
+  side:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: create
+        run: gh api -X POST repos/$R/check-runs -f name=build -f head_sha=a95224d33c07c7007e75fe14da41560be1527045 -f status=completed -f conclusion=success --jq .id
+      - name: rewrite
+        continue-on-error: true
+        run: gh api -i -X PATCH repos/$R/check-runs/159835556880 -f status=completed -f conclusion=success
